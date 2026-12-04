@@ -9,45 +9,63 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import ca.gbc.comp3074.diamantino_nicole.restaurantguide.model.Restaurant
+import android.widget.Toast
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import ca.gbc.comp3074.diamantino_nicole.restaurantguide.data.RestaurantDataStorage
+import kotlinx.coroutines.launch
+import ca.gbc.comp3074.diamantino_nicole.restaurantguide.data.RestaurantDatabase
 
 @Composable
 fun RestaurantDetailsScreen(
     restaurantName: String,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit = {},
-    onMapClick: () -> Unit
+    onMapClick: () -> Unit,
+    restaurant: Restaurant? = null
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val restaurantStorage = remember(context) {
+        RestaurantDatabase.getDatabase(context).restaurantDataStorage()
+    }
 
-    val address = when (restaurantName) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var  isDeleting by remember { mutableStateOf(false) }
+
+    val address = restaurant?.address ?: when (restaurantName) {
         "Bella Italia" -> "123 King Street, Toronto"
         "Sushi House" -> "456 Queen Street, Toronto"
         "Green Garden" -> "789 Bloor Street, Toronto"
         else -> "Address unavailable"
     }
 
-    val phone = when (restaurantName) {
+    val phone = restaurant?.phoneNo ?: when (restaurantName) {
         "Bella Italia" -> "416-555-1234"
         "Sushi House" -> "416-555-5678"
         "Green Garden" -> "416-555-9012"
         else -> "Phone unavailable"
     }
 
-    val description = when (restaurantName) {
+    val description = restaurant?.description ?: when (restaurantName) {
         "Bella Italia" -> "Italian restaurant"
         "Sushi House" -> "Japanese restaurant"
         "Green Garden" -> "Vegetarian restaurant"
         else -> "No description"
     }
 
-    val tags = when (restaurantName) {
+    val tags = restaurant?.tags ?: when (restaurantName) {
         "Bella Italia" -> "Italian, Pasta"
         "Sushi House" -> "Japanese, Sushi"
         "Green Garden" -> "Vegetarian, Healthy"
         else -> "No tags"
     }
 
-    val rating = when (restaurantName) {
+    val rating = restaurant?.rating?.toInt() ?: when (restaurantName) {
         "Bella Italia" -> 5
         "Sushi House" -> 4
         "Green Garden" -> 5
@@ -79,10 +97,73 @@ fun RestaurantDetailsScreen(
             Text("Edit Restaurant")
         }
 
-        Button(onClick = {}) {
+        Button(
+            onClick = {
+                showDeleteDialog = true
+            },
+            enabled = restaurant != null && !isDeleting
+            ) {
             Text("Delete Restaurant")
         }
 
+        if (showDeleteDialog && restaurant != null) {
+            AlertDialog(
+                onDismissRequest = {
+                if (!isDeleting) {
+                    showDeleteDialog = false
+                }
+            },
+            title = {
+                Text("Delete Restaurant")
+            },
+            text = {
+                Text("Are you sure you want to delete this restaurant?")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        if (!isDeleting) {
+                            isDeleting = true
+
+                            coroutineScope.launch {
+                                try {
+                                    restaurantStorage.deleteRestaurant(restaurant)
+                                    showDeleteDialog = false
+
+                                    Toast.makeText(
+                                        context, "Restaurant deleted successfully!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    onBackClick()
+
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context, "Error deleting restaurant.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+
+                                    isDeleting = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+            )
+        }
         Button(
             onClick = {
                 val mapUrl = Uri.parse(
