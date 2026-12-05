@@ -15,7 +15,7 @@ import ca.gbc.comp3074.diamantino_nicole.restaurantguide.model.Restaurant
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    onRestaurantClick: (String) -> Unit,
+    onRestaurantClick: (Long) -> Unit,
     onAboutClick: () -> Unit,
     onAddRestaurantClick: () -> Unit,
     restaurants: List<Restaurant> = emptyList()
@@ -27,21 +27,21 @@ fun HomeScreen(
     // Sample restaurants using the team's Restaurant model
     val sampleRestaurants = listOf(
         Restaurant(
-            restaurantId = 1L,
+            restaurantId = -1L,
             name = "Bella Italia",
             address = "123 King Street, Toronto",
             tags = "Italian, Pasta",
             rating = 5f
         ),
         Restaurant(
-            restaurantId = 2L,
+            restaurantId = -2L,
             name = "Sushi House",
             address = "456 Queen Street, Toronto",
             tags = "Japanese, Sushi",
             rating = 4f
         ),
         Restaurant(
-            restaurantId = 3L,
+            restaurantId = -3L,
             name = "Green Garden",
             address = "789 Bloor Street, Toronto",
             tags = "Vegetarian",
@@ -112,7 +112,7 @@ fun HomeScreen(
                     address = restaurant.address,
                     rating = restaurant.rating.toInt(),
                     onClick = {
-                        onRestaurantClick(restaurant.name)
+                        onRestaurantClick(restaurant.restaurantId)
                     }
                 )
             }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,7 +46,11 @@ internal fun AddEditRestaurantPreview(){
 }
 
 @Composable
-fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
+fun AddEditRestaurantScreen(
+    restaurantToEdit: Restaurant? = null,
+    onSaveSuccess: () -> Unit = {},
+    onBackClick: () -> Unit = {}
+) {
     var restaurantName by rememberSaveable(restaurantToEdit?.restaurantId)
     { mutableStateOf(restaurantToEdit?.name ?: "") }
     var address by rememberSaveable(restaurantToEdit?.restaurantId)
@@ -60,6 +65,7 @@ fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
     { mutableIntStateOf(restaurantToEdit?.rating?.toInt()?: 0) }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    var isSaving by remember { mutableStateOf(false) }
     val restaurantStorage = remember((context)) {
         RestaurantDatabase.getDatabase(context).restaurantDataStorage()
     }
@@ -131,7 +137,9 @@ fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
+            enabled = !isSaving,
             onClick = {
+                if (isSaving) return@Button
                 if (restaurantName.isBlank() || address.isBlank()) {
                     Toast.makeText(
                         context, "Please enter restaurant name and address",
@@ -147,7 +155,7 @@ fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
                         tags = tags,
                         rating = rating.toFloat()
                     )
-
+                    isSaving = true
                     coroutineScope.launch {
                         try {
                             if(restaurantToEdit == null){
@@ -161,10 +169,14 @@ fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
                                 else "Restaurant updated successfully!",
                                 Toast.LENGTH_SHORT
                             ).show()
+
+                            onSaveSuccess()
+
                         } catch (e: Exception) {
                             Log.e("RestaurantGuide", "Error saving restaurant", e)
 
                             Toast.makeText(context, "Error saving restaurant", Toast.LENGTH_SHORT).show()
+                            isSaving = false
                         }
                     }
                     Log.d("RestaurantGuide", restaurant.toString())
@@ -177,6 +189,15 @@ fun AddEditRestaurantScreen(restaurantToEdit: Restaurant? = null) {
             Text("Save Restaurant")
         }
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = onBackClick,
+            enabled = !isSaving,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Back to Home")
+        }
     }
 
 }

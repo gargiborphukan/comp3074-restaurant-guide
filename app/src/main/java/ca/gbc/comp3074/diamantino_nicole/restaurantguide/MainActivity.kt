@@ -36,6 +36,9 @@ class MainActivity : ComponentActivity() {
                 var selectedRestaurant by remember {
                     mutableStateOf("Bella Italia")
                 }
+                var selectedRestaurantId by remember {
+                    mutableStateOf(-1L)
+                }
 
                 val restaurantStorage = remember {
                     RestaurantDatabase.getDatabase(
@@ -50,7 +53,7 @@ class MainActivity : ComponentActivity() {
                     )
 
                 val restaurantToEdit = restaurants.find {
-                    it.name == selectedRestaurant
+                    it.restaurantId == selectedRestaurantId
                 }
 
                 Scaffold(
@@ -67,8 +70,17 @@ class MainActivity : ComponentActivity() {
                                 onAboutClick = {
                                     currentScreen = "About"
                                 },
-                                onRestaurantClick = { restaurantName ->
-                                    selectedRestaurant = restaurantName
+                                onRestaurantClick = { restaurantId ->
+                                    selectedRestaurantId = restaurantId
+                                    selectedRestaurant = when (restaurantId) {
+                                        -1L -> "Bella Italia"
+                                        -2L -> "Sushi House"
+                                        -3L -> "Green Garden"
+                                        else -> restaurants.find {
+                                            it.restaurantId == restaurantId
+                                        }?.name ?: ""
+                                    }
+
                                     currentScreen = "Details"
                                 },
                                 onAddRestaurantClick = {
@@ -85,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
                             "Details" -> RestaurantDetailsScreen(
                                 restaurantName = selectedRestaurant,
+                                restaurant = restaurantToEdit,
                                 onBackClick = {
                                     currentScreen = "Home"
                                 },
@@ -103,10 +116,23 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
 
-                            "add" -> AddEditRestaurantScreen()
+                            "add" -> AddEditRestaurantScreen(
+                                onSaveSuccess = {
+                                    currentScreen = "Home"
+                                },
+                                onBackClick = {
+                                    currentScreen = "Home"
+                                }
+                            )
 
                             "edit" -> AddEditRestaurantScreen(
-                                restaurantToEdit = restaurantToEdit
+                                restaurantToEdit = restaurantToEdit,
+                                onSaveSuccess = {
+                                    currentScreen = "Home"
+                                },
+                                onBackClick = {
+                                    currentScreen = "Home"
+                                }
                             )
                         }
                     }
