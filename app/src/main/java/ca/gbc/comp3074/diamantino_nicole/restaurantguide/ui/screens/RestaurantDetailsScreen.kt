@@ -114,6 +114,64 @@ fun RestaurantDetailsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        if (showDeleteDialog && restaurant != null) {
+            AlertDialog(
+                onDismissRequest = {
+                if (!isDeleting) {
+                    showDeleteDialog = false
+                }
+            },
+            title = {
+                Text("Delete Restaurant")
+            },
+            text = {
+                Text("Are you sure you want to delete this restaurant?")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        if (!isDeleting) {
+                            isDeleting = true
+
+                            coroutineScope.launch {
+                                try {
+                                    restaurantStorage.deleteRestaurant(restaurant)
+                                    showDeleteDialog = false
+
+                                    Toast.makeText(
+                                        context, "Restaurant deleted successfully!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    onBackClick()
+
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context, "Error deleting restaurant.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+
+                                    isDeleting = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+            )
+        }
         Button(
             onClick = {
                 showDeleteDialog = true
