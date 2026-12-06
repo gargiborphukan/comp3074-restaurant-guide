@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,8 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ca.gbc.comp3074.diamantino_nicole.restaurantguide.ui.screens.AboutScreen
-
+import androidx.room.util.TableInfo
 
 
 @Composable //annotation used to identify fun that describes the applications user interface
@@ -44,18 +44,30 @@ fun AboutScreen(onBack: () -> Unit){
 
         Text(
             text = "About Us",
+            style = MaterialTheme.typography.titleLarge,
             fontSize = 22.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(24.dp))
 
-        TeamMember("Nicole Diamantino")
+
+        TeamMember(
+            "Nicole Diamantino ",
+            studentId = "101394035"
+        )
+
         HorizontalDivider()
 
-        TeamMember("Vera Brazao")
+        TeamMember(
+            "Vera Brazao ",
+            studentId = "101428180"
+        )
         HorizontalDivider()
 
-        TeamMember("Gargi Borphukan")
+
+        TeamMember("Gargi Borphukan",
+            studentId = "101534508"
+        )
         HorizontalDivider()
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -69,18 +81,29 @@ fun AboutScreen(onBack: () -> Unit){
 }
 @Composable
 //RestaurantListItem builds a reusable row for each iyem
-fun TeamMember(name : String) {
-    Row(
+fun TeamMember
+            (name: String,
+             studentId: String
+) {
+    Column(
         modifier = Modifier
-            .padding(16.dp)
+            .padding(vertical = 12.dp)
             .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
 
     ) {
         Text(
             text = name,
+            style = MaterialTheme.typography.titleMedium,
             fontSize = 18.sp,
-            fontWeight = FontWeight.Normal
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Student ID: $studentId",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary
+
         )
     }
 }
